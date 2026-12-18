@@ -1,0 +1,112 @@
+import Cardinal
+import IETF_RFC_3986
+import IETF_RFC_5322
+public import RSS
+import RSS_XML
+public import W3C_XML
+
+extension Sparkle.Appcast {
+    public enum Failure: Swift.Error, Sendable, Equatable {
+        case notAnAppcast
+        case invalid(Swift.String)
+    }
+
+    /// The appcast as an RSS channel. The items carry what RSS names; Sparkle's own parts are added in `document`.
+    public var channel: RSS.Channel {
+        RSS.Channel(
+            title: title,
+            link: link,
+            description: description,
+            items: items.compactMap { try? RSS.Item(title: $0.title, description: $0.notes, enclosure: $0.enclosure, pubDate: $0.pubDate) }
+        )
+    }
+
+    /// The appcast as an XML document over `rss`, with Sparkle's elements and attributes.
+    public var document: W3C.XML.Document {
+        var channel = W3C.XML.Element(self.channel)
+        var position = 0
+        channel.content = channel.content.map { content in
+            guard case .element(var element) = content, element.name.local == "item", position < items.count else { return content }
+            defer { position += 1 }
+            element.sparkle(items[position])
+            return .element(element)
+        }
+        return W3C.XML.Document(
+            declaration: W3C.XML.Declaration(version: .v1_0, encoding: "UTF-8"),
+            root: W3C.XML.Element(
+                name: "rss",
+                attributes: [W3C.XML.Attribute(name: "version", value: "2.0")],
+                content: [.element(channel)],
+                namespaces: [W3C.XML.Namespace(prefix: "sparkle", uri: Sparkle.namespace)]
+            )
+        )
+    }
+
+    /// The text of the appcast.
+    public var text: Swift.String { Swift.String(decoding: document.encode(), as: UTF8.self) + "\n" }
+
+    /// Reads an appcast. An item that offers no archive, build or version is left out.
+    public init(parsing text: Swift.String) throws(Failure) {
+        var body = Substring(text)
+        if body.hasPrefix("<?xml"), let end = body.firstRange(of: "?>") { body = body[end.upperBound...] }
+        let root: W3C.XML.Element
+        do { root = try W3C.XML.fragment(Swift.String(body)) } catch { throw .invalid("\(error)") }
+        guard root.name.local == "rss", let channel = root.child("channel") else { throw .notAnAppcast }
+        guard let link = try? IETF.RFC.`3986`.URI(channel.child("link")?.textContent ?? "") else { throw .invalid("the channel has no link") }
+        self.init(
+            title: channel.child("title")?.textContent ?? "",
+            link: link,
+            description: channel.child("description")?.textContent ?? "",
+            items: channel.children("item").compactMap(Item.init(element:))
+        )
+    }
+}
+
+extension Sparkle.Appcast.Item {
+    fileprivate var pubDate: IETF.RFC.`5322`.DateTime {
+        IETF.RFC.`5322`.DateTime(secondsSinceEpoch: date.seconds)
+    }
+
+    fileprivate var enclosure: RSS.Enclosure {
+        RSS.Enclosure(url: url, length: Cardinal(UInt(clamping: signature.length)), type: "application/octet-stream")
+    }
+
+    fileprivate init?(element: W3C.XML.Element) {
+        guard let build = element.child("version")?.textContent,
+            let version = element.child("shortVersionString").flatMap({ Version.Tools(parsing: $0.textContent) }),
+            let enclosure = element.child("enclosure"),
+            let url = enclosure.attribute("url").flatMap({ try? IETF.RFC.`3986`.URI($0) }),
+            let edSignature = enclosure.attribute("sparkle:edSignature") ?? enclosure.attribute("edSignature"),
+            let length = enclosure.attribute("length").flatMap({ Int($0) })
+        else { return nil }
+        let seconds = element.child("pubDate").flatMap { try? IETF.RFC.`5322`.DateTime($0.textContent).secondsSinceEpoch }
+        self.init(
+            title: element.child("title")?.textContent ?? "",
+            version: version,
+            build: build,
+            date: Time.Instant(secondsSinceUnixEpoch: Int64(seconds ?? 0)),
+            minimum: element.child("minimumSystemVersion")?.textContent ?? "",
+            notes: element.child("description")?.textContent,
+            url: url,
+            signature: Sparkle.Signature(edSignature: edSignature, length: length)
+        )
+    }
+}
+
+extension W3C.XML.Element {
+    fileprivate mutating func sparkle(_ item: Sparkle.Appcast.Item) {
+        let added = { (name: Swift.String, text: Swift.String) in
+            W3C.XML.Content.element(.init(name: name, content: [.text(text)]))
+        }
+        content += [
+            added("sparkle:version", item.build),
+            added("sparkle:shortVersionString", item.version.description),
+            added("sparkle:minimumSystemVersion", item.minimum),
+        ]
+        content = content.map { content in
+            guard case .element(var element) = content, element.name.local == "enclosure" else { return content }
+            element.attributes.append(.init(name: "sparkle:edSignature", value: item.signature.edSignature))
+            return .element(element)
+        }
+    }
+}
