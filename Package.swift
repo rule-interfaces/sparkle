@@ -25,6 +25,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3987", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(url: "https://github.com/rule-codes/release", branch: "main", traits: ["App"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main", traits: ["Interface"]),
@@ -40,6 +41,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "Version", package: "version"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3987", package: "ietf-rfc-3987"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
