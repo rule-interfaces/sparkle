@@ -7,11 +7,9 @@
     public import Sparkle
 
     extension Sparkle {
-        /// The answer to the feed contract of `release`, over Sparkle's `sign_update`.
         public struct Release: Sendable {
             public let running: Process.Running
 
-            /// The `sign_update` tool of Sparkle.
             public let tool: Swift.String
 
             public init(running: Process.Running, tool: Swift.String = "sign_update") {
@@ -22,32 +20,39 @@
     }
 
     extension Sparkle.Release {
-        /// The contract, answered.
-        public var feed: Release_App.Release.App.Feed {
+        public var feed: Release_App::Release.App.Feed {
             .init(
                 ready: { _ in self.ready() },
-                builds: { input in (try? Sparkle.Appcast(parsing: input.feed))?.builds(except: input.version) ?? [] },
+                builds: { input in Self.appcast(input.feed)?.builds(except: input.version) ?? [] },
                 previous: { input in
-                    (try? Sparkle.Appcast(parsing: input.feed))?.previous(except: input.version).map {
-                        Release_App.Release.App.Published(version: $0.version, build: $0.build)
+                    Self.appcast(input.feed)?.previous(except: input.version).map {
+                        Release_App::Release.App.Published(version: $0.version, build: $0.build)
                     }
                 },
                 offer: { input in self.offer(input.item, in: input.feed) },
-                signature: { (input) throws(Release_App.Release.App.Failure) in try self.signature(of: input.update) },
-                sign: { (input) throws(Release_App.Release.App.Failure) in try self.sign(input.feed) },
+                signature: { input throws(Release_App::Release.App.Failure) in try self.signature(of: input.update) },
+                sign: { input throws(Release_App::Release.App.Failure) in try self.sign(input.feed) },
                 upgrade: { input in Self.upgrade(installed: input.installed, offered: input.offered) }
             )
         }
     }
 
     extension Sparkle.Release {
+        static func appcast(_ text: Swift.String) -> Sparkle.Appcast? {
+            do { return try Sparkle.Appcast(parsing: text) } catch { return nil }
+        }
+
+        static func uri(_ text: Swift.String) -> IETF.RFC.`3986`.URI? {
+            do { return try IETF.RFC.`3986`.URI(text) } catch { return nil }
+        }
+
         func ready() -> Swift.String? {
             guard run([tool, "--help"]).succeeded else { return "\(tool) is not installed; it comes with Sparkle" }
             return nil
         }
 
-        func offer(_ item: Release_App.Release.App.Feed.Item, in feed: Swift.String?) -> Swift.String {
-            guard let signature = Sparkle.Signature(parsing: item.signature), let url = try? IETF.RFC.`3986`.URI(item.url) else {
+        func offer(_ item: Release_App::Release.App.Feed.Item, in feed: Swift.String?) -> Swift.String {
+            guard let signature = Sparkle.Signature(parsing: item.signature), let url = Self.uri(item.url) else {
                 return feed ?? ""
             }
             let offered = Sparkle.Appcast.Item(
@@ -60,12 +65,12 @@
                 url: url,
                 signature: signature
             )
-            let appcast = feed.flatMap { try? Sparkle.Appcast(parsing: $0) }
-            let link = (try? IETF.RFC.`3986`.URI(item.url)) ?? url
+            let appcast = feed.flatMap { Self.appcast($0) }
+            let link = Self.uri(item.url) ?? url
             return (appcast ?? Sparkle.Appcast(title: item.name, link: link)).offering(offered).text
         }
 
-        func signature(of update: Path::Path) throws(Release_App.Release.App.Failure) -> Swift.String {
+        func signature(of update: Path::Path) throws(Release_App::Release.App.Failure) -> Swift.String {
             let output = run([tool, update.string])
             guard output.succeeded, let signature = Sparkle.Signature(parsing: output.stdout) else {
                 throw .init("\(tool) did not sign \(update.string): \(output.said)")
@@ -73,12 +78,11 @@
             return signature.description
         }
 
-        func sign(_ feed: Path::Path) throws(Release_App.Release.App.Failure) {
+        func sign(_ feed: Path::Path) throws(Release_App::Release.App.Failure) {
             let output = run([tool, feed.string])
             guard output.succeeded else { throw .init("\(tool) did not sign \(feed.string): \(output.said)") }
         }
 
-        /// A test that proves the installed build is offered a newer one, with Sparkle's version comparison.
         static func upgrade(installed: Swift.String, offered: [Swift.String]) -> Swift.String {
             """
             import Testing

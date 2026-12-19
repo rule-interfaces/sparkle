@@ -1,13 +1,13 @@
+public import Cardinal
+
 extension Sparkle {
-    /// The signature of an update archive, as Sparkle's `sign_update` prints it:
-    /// `sparkle:edSignature="…" length="…"`.
     public struct Signature: Sendable, Hashable {
-        public let edSignature: Swift.String
+        public let ed: Swift.String
 
-        public let length: Int
+        public let length: Cardinal
 
-        public init(edSignature: Swift.String, length: Int) {
-            self.edSignature = edSignature
+        public init(ed: Swift.String, length: Cardinal) {
+            self.ed = ed
             self.length = length
         }
     }
@@ -15,17 +15,16 @@ extension Sparkle {
 
 extension Sparkle.Signature: CustomStringConvertible {
     public var description: Swift.String {
-        "sparkle:edSignature=\"\(edSignature)\" length=\"\(length)\""
+        "sparkle:edSignature=\"\(ed)\" length=\"\(length)\""
     }
 }
 
 extension Sparkle.Signature {
-    /// Reads the output of `sign_update`; nil when it names no signature or no length.
     public init?(parsing text: Swift.String) {
         guard let signature = Self.value("sparkle:edSignature", in: text),
-            let length = Self.value("length", in: text).flatMap({ Int($0) })
+            let length = Self.value("length", in: text).flatMap({ UInt($0) }).map(Cardinal.init)
         else { return nil }
-        self.init(edSignature: signature, length: length)
+        self.init(ed: signature, length: length)
     }
 
     private static func value(_ name: Swift.String, in text: Swift.String) -> Swift.String? {

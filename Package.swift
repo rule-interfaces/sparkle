@@ -23,7 +23,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
-        .package(url: "https://github.com/rule-codes/version", branch: "main"),
+        .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(url: "https://github.com/rule-codes/release", branch: "main", traits: ["App"]),
@@ -52,6 +52,7 @@ let package = Package(
                 .product(name: "Process", package: "process", condition: .when(traits: ["Release"])),
                 .product(name: "Process Interface", package: "process", condition: .when(traits: ["Release"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["Release"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Release"])),
             ]
         ),
         .testTarget(

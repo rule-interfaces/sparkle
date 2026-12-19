@@ -13,7 +13,7 @@ import Testing
             minimum: "27.0",
             notes: "<p>Fixes</p>",
             url: try IETF.RFC.`3986`.URI("https://example.com/App-\(version).zip"),
-            signature: Sparkle.Signature(edSignature: "abc==", length: 1234)
+            signature: Sparkle.Signature(ed: "abc==", length: 1234)
         )
     }
 
@@ -48,7 +48,7 @@ import Testing
 
     @Test func `a signature reads from the output of sign_update`() {
         let signature = Sparkle.Signature(parsing: "sparkle:edSignature=\"xyz==\" length=\"99\"\n")
-        #expect(signature == Sparkle.Signature(edSignature: "xyz==", length: 99))
+        #expect(signature == Sparkle.Signature(ed: "xyz==", length: 99))
         #expect(Sparkle.Signature(parsing: "error") == nil)
     }
 
