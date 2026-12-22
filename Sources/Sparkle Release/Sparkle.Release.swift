@@ -42,17 +42,13 @@
             do { return try Sparkle.Appcast(parsing: text) } catch { return nil }
         }
 
-        static func uri(_ text: Swift.String) -> IETF.RFC.`3986`.URI? {
-            do { return try IETF.RFC.`3986`.URI(text) } catch { return nil }
-        }
-
         func ready() -> Swift.String? {
             guard run([tool, "--help"]).succeeded else { return "\(tool) is not installed; it comes with Sparkle" }
             return nil
         }
 
         func offer(_ item: Release_App::Release.App.Feed.Item, in feed: Swift.String?) -> Swift.String {
-            guard let signature = Sparkle.Signature(parsing: item.signature), let url = Self.uri(item.url) else {
+            guard let signature = Sparkle.Signature(parsing: item.signature) else {
                 return feed ?? ""
             }
             let offered = Sparkle.Appcast.Item(
@@ -62,12 +58,11 @@
                 date: item.date,
                 minimum: item.minimum,
                 notes: item.notes,
-                url: url,
+                url: item.url,
                 signature: signature
             )
             let appcast = feed.flatMap { Self.appcast($0) }
-            let link = Self.uri(item.url) ?? url
-            return (appcast ?? Sparkle.Appcast(title: item.name, link: link)).offering(offered).text
+            return (appcast ?? Sparkle.Appcast(title: item.name, link: item.url)).offering(offered).text
         }
 
         func signature(of update: Path::Path) throws(Release_App::Release.App.Failure) -> Swift.String {
