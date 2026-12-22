@@ -64,6 +64,17 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
+        .testTarget(
+            name: "Sparkle Release Tests",
+            dependencies: [
+                .target(name: "Sparkle"),
+                .target(name: "Sparkle Release"),
+                .product(name: "Release App", package: "release", condition: .when(traits: ["Release"])),
+                .product(name: "Process", package: "process", condition: .when(traits: ["Release"])),
+                .product(name: "Process Interface", package: "process", condition: .when(traits: ["Release"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Release"])),
+            ]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

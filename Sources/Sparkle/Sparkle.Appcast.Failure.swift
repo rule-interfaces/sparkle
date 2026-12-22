@@ -6,7 +6,7 @@ import RSS_XML
 public import W3C_XML
 
 extension Sparkle.Appcast {
-    public enum Failure: Swift.Error, Sendable, Equatable {
+    public enum Failure: Swift.Error, Equatable {
         case notAnAppcast
         case invalid(Swift.String)
     }
@@ -48,7 +48,7 @@ extension Sparkle.Appcast {
         let root: W3C.XML.Element
         do { root = try W3C.XML.fragment(Swift.String(body)) } catch { throw .invalid("\(error)") }
         guard root.name.local == "rss", let channel = root.child("channel") else { throw .notAnAppcast }
-        guard let link = Self.uri(channel.child("link")?.textContent ?? "") else { throw .invalid("the channel has no link") }
+        guard let link = channel.child("link").flatMap({ Self.uri($0.textContent) }) else { throw .invalid("the channel has no link") }
         self.init(
             title: channel.child("title")?.textContent ?? "",
             link: link,
@@ -120,3 +120,5 @@ extension W3C.XML.Element {
         }
     }
 }
+
+extension Sparkle.Appcast.Failure: Swift.Hashable {}

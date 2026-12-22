@@ -55,4 +55,36 @@ import Testing
     @Test func `text that is not an appcast is refused`() {
         #expect(throws: Sparkle.Appcast.Failure.self) { try Sparkle.Appcast(parsing: "<feed/>") }
     }
+
+    @Test func `a channel without a title or a description reads them as empty`() throws {
+        let read = try Sparkle.Appcast(parsing: "<rss><channel><link>https://example.com</link></channel></rss>")
+        #expect(read.title.isEmpty)
+        #expect(read.description.isEmpty)
+    }
+
+    @Test func `a channel without a link is refused`() {
+        #expect(throws: Sparkle.Appcast.Failure.invalid("the channel has no link")) {
+            try Sparkle.Appcast(parsing: "<rss><channel><title>App</title></channel></rss>")
+        }
+    }
+
+    @Test func `an item with a bare signature and no title, date or minimum is read`() throws {
+        let read = try Sparkle.Appcast(
+            parsing: """
+                <rss><channel><link>https://example.com</link><item>\
+                <version>3</version><shortVersionString>1.2.0</shortVersionString>\
+                <enclosure url="https://example.com/App.zip" edSignature="abc==" length="12"/>\
+                </item></channel></rss>
+                """
+        )
+        let item = try #require(read.items.first)
+        #expect(item.signature == Sparkle.Signature(ed: "abc==", length: 12))
+        #expect(item.title.isEmpty)
+        #expect(item.minimum.isEmpty)
+        #expect(item.date == Time.Instant(secondsSinceUnixEpoch: 0))
+    }
+
+    @Test func `a signature is written as sign_update prints it`() {
+        #expect(Sparkle.Signature(ed: "xyz==", length: 99).description == "sparkle:edSignature=\"xyz==\" length=\"99\"")
+    }
 }
