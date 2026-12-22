@@ -1,8 +1,30 @@
 # sparkle
 
-Sparkle's appcast as a typed document over [rss](https://github.com/rule-codes/rss), with the item fields and the signature of an update.
+Sparkle's appcast and update signing, for Swift
 
-- `Sparkle`: `Sparkle.Appcast`, `Sparkle.Appcast.Item` and `Sparkle.Signature`. An appcast is written as RSS with Sparkle's elements and read back.
-- `Sparkle Release` (trait `Release`): the answer to the feed contract of [release](https://github.com/rule-codes/release), `Release.App.Feed`, over Sparkle's `sign_update`.
+Class: composition.
 
-Licence: AGPL 3.0 only; a commercial licence is sold at https://rule.codes.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/sparkle", branch: "main")`
+- `.product(name: "Sparkle", package: "sparkle")`
+- `.product(name: "Sparkle Release", package: "sparkle")`
+
+## Products
+
+- `Sparkle` (library)
+- `Sparkle Release` (library)
+
+## Traits
+
+- `Release`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
