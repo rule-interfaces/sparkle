@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-interfaces/sparkle", branch: "main")`
 - `.product(name: "Sparkle", package: "sparkle")`
-- `.product(name: "Sparkle Release", package: "sparkle")`
+- `.product(name: "Sparkle Release", package: "sparkle")`, which needs `traits: ["Release"]` on the `.package` line
 
 ## Products
 
@@ -28,3 +28,17 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
+
+## Interface
+
+### Sparkle
+
+- `Sparkle` (enum)
+- `Sparkle.Appcast` (struct)
+- `Sparkle.Appcast.Failure` (enum)
+- `Sparkle.Appcast.Item` (struct)
+- `Sparkle.Signature` (struct)
+
+### Sparkle_Release
+
+- `Sparkle.Release` (struct)
