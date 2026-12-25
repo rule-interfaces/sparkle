@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/release", branch: "main", traits: ["App"]),
         .package(url: "https://github.com/rule-codes/process", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -44,6 +45,7 @@ let package = Package(
                 .product(name: "IETF RFC 3987", package: "ietf-rfc-3987"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
