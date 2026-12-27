@@ -71,6 +71,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Sparkle"),
                 .target(name: "Sparkle Release"),
+                .product(name: "Path", package: "path", condition: .when(traits: ["Release"])),
                 .product(name: "Release App", package: "release", condition: .when(traits: ["Release"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["Release"])),
                 .product(name: "Process Interface", package: "process", condition: .when(traits: ["Release"])),

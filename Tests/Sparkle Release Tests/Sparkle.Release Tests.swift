@@ -1,5 +1,6 @@
 #if Release
     import IETF_RFC_3986
+    import Path
     import Process
     import Process_Interface
     import Release_App
@@ -9,6 +10,10 @@
 
     @Suite
     struct `Sparkle.Release Tests` {
+        static let update: Path::Path = "/tmp/Example.zip"
+
+        static let appcast: Path::Path = "/tmp/appcast.xml"
+
         static let signed = "sparkle:edSignature=\"abc==\" length=\"12\""
 
         static func feed(exit: Swift.Int32 = 0, output: Swift.String = "") -> Release.App.Feed {
@@ -63,10 +68,10 @@
 
         @Test
         func `a refused signature is a release failure with what was said`() {
-            #expect(throws: Release.App.Failure("sign_update did not sign /tmp/Example.zip: no key")) {
+            #expect(throws: Release.App.Failure("sign_update did not sign \(Self.update.string): no key")) {
                 try Self.feed(exit: 1, output: "no key").signature(update: "/tmp/Example.zip")
             }
-            #expect(throws: Release.App.Failure("sign_update did not sign /tmp/appcast.xml: no key")) {
+            #expect(throws: Release.App.Failure("sign_update did not sign \(Self.appcast.string): no key")) {
                 try Self.feed(exit: 1, output: "no key").sign(feed: "/tmp/appcast.xml")
             }
         }
@@ -74,7 +79,7 @@
         @Test
         func `a refusal without any output says nothing more`() {
             let feed = Sparkle.Release(running: Process.Running { _ in Process.Output(status: .exited(code: 1), stdout: nil, stderr: nil) }).feed
-            #expect(throws: Release.App.Failure("sign_update did not sign /tmp/appcast.xml: ")) {
+            #expect(throws: Release.App.Failure("sign_update did not sign \(Self.appcast.string): ")) {
                 try feed.sign(feed: "/tmp/appcast.xml")
             }
         }
