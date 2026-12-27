@@ -63,7 +63,7 @@ extension Sparkle.Appcast {
         do { return try IETF.RFC.`3986`.URI(text) } catch { return nil }
     }
 
-    fileprivate static func seconds(_ text: Swift.String) -> Swift.Int? {
+    fileprivate static func seconds(_ text: Swift.String) -> Int64? {
         do { return try IETF.RFC.`5322`.DateTime(text).secondsSinceEpoch } catch { return nil }
     }
 }
@@ -94,7 +94,7 @@ extension Sparkle.Appcast.Item {
             title: element.child("title")?.textContent ?? "",
             version: version,
             build: build,
-            date: Time.Instant(secondsSinceUnixEpoch: Int64(seconds ?? 0)),
+            date: Time.Instant(secondsSinceUnixEpoch: seconds ?? 0),
             minimum: element.child("minimumSystemVersion")?.textContent ?? "",
             notes: element.child("description")?.textContent,
             url: url,
