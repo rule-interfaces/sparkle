@@ -24,9 +24,9 @@
             ).feed
         }
 
-        static func item(signature: Swift.String) throws -> Release.App.Feed.Item {
+        static func item(signature: Swift.String, name: Swift.String = "Example") throws -> Release.App.Feed.Item {
             Release.App.Feed.Item(
-                name: "Example",
+                name: name,
                 version: Version.Tools(major: 1, minor: 1, patch: 0),
                 build: "2",
                 date: Time.Instant(secondsSinceUnixEpoch: 1_793_577_600),
@@ -46,19 +46,26 @@
         @Test
         func `an offered item is read back as a build and as the previous release`() throws {
             let feed = Self.feed()
-            let text = feed.offer(try Self.item(signature: Self.signed), in: nil)
+            let text = try feed.offer(try Self.item(signature: Self.signed), in: nil)
             let other = Version.Tools(major: 2, minor: 0, patch: 0)
             #expect(feed.builds(in: text, except: other) == ["2"])
             #expect(feed.previous(in: text, except: other)?.build == "2")
             #expect(feed.builds(in: "not a feed", except: other).isEmpty)
             #expect(feed.previous(in: "not a feed", except: other) == nil)
-            #expect(feed.offer(try Self.item(signature: Self.signed), in: text) == text)
+            #expect(try feed.offer(try Self.item(signature: Self.signed), in: text) == text)
         }
 
         @Test
         func `an item without a signature leaves the feed as it was`() throws {
-            #expect(Self.feed().offer(try Self.item(signature: "none"), in: "<rss/>") == "<rss/>")
-            #expect(Self.feed().offer(try Self.item(signature: "none"), in: nil).isEmpty)
+            #expect(try Self.feed().offer(try Self.item(signature: "none"), in: "<rss/>") == "<rss/>")
+            #expect(try Self.feed().offer(try Self.item(signature: "none"), in: nil).isEmpty)
+        }
+
+        @Test
+        func `an appcast XML cannot hold is a release failure`() throws {
+            #expect(throws: Release.App.Failure("the appcast could not be written: U+1 is not an XML character")) {
+                try Self.feed().offer(try Self.item(signature: Self.signed, name: "\u{1}"), in: nil)
+            }
         }
 
         @Test

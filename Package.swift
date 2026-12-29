@@ -52,6 +52,7 @@ let package = Package(
             name: "Sparkle Release",
             dependencies: [
                 .target(name: "Sparkle"),
+                .product(name: "W3C XML", package: "w3c-xml", condition: .when(traits: ["Release"])),
                 .product(name: "Release App", package: "release", condition: .when(traits: ["Release"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["Release"])),
                 .product(name: "Process Interface", package: "process", condition: .when(traits: ["Release"])),
@@ -63,6 +64,7 @@ let package = Package(
             name: "Sparkle Tests",
             dependencies: [
                 .target(name: "Sparkle"),
+                .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),

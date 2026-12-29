@@ -1,5 +1,6 @@
 import IETF_RFC_3986
 import Testing
+import W3C_XML
 
 @testable import Sparkle
 
@@ -24,10 +25,11 @@ import Testing
     @Test func `an appcast reads back as it was written`() throws {
         let written = try appcast().offering(item("1", version: .init(major: 1, minor: 0, patch: 0), date: 1_793_577_600))
             .offering(item("2", version: .init(major: 1, minor: 1, patch: 0), date: 1_793_664_000))
-        let read = try Sparkle.Appcast(parsing: written.text)
+        let text = try written.text
+        let read = try Sparkle.Appcast(parsing: text)
         #expect(read == written)
-        #expect(written.text.contains("sparkle:edSignature=\"abc==\""))
-        #expect(written.text.contains("<sparkle:version>2</sparkle:version>"))
+        #expect(text.contains("sparkle:edSignature=\"abc==\""))
+        #expect(text.contains("<sparkle:version>2</sparkle:version>"))
     }
 
     @Test func `an offer of an offered build replaces it and comes first`() throws {
@@ -86,5 +88,10 @@ import Testing
 
     @Test func `a signature is written as sign_update prints it`() {
         #expect(Sparkle.Signature(ed: "xyz==", length: 99).description == "sparkle:edSignature=\"xyz==\" length=\"99\"")
+    }
+
+    @Test func `an appcast XML cannot hold is refused instead of written`() throws {
+        let appcast = Sparkle.Appcast(title: "\u{1}", link: try IETF.RFC.`3986`.URI("https://example.com"))
+        #expect(throws: W3C.XML.Encode.Error.character("\u{1}")) { try appcast.text }
     }
 }

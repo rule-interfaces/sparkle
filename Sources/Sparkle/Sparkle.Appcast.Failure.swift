@@ -40,7 +40,9 @@ extension Sparkle.Appcast {
         )
     }
 
-    public var text: Swift.String { Swift.String(decoding: document.encode(), as: UTF8.self) + "\n" }
+    public var text: Swift.String {
+        get throws(W3C.XML.Encode.Error) { Swift.String(decoding: try document.encode(), as: UTF8.self) + "\n" }
+    }
 
     public init(parsing text: Swift.String) throws(Failure) {
         var body = Substring(text)
@@ -105,7 +107,7 @@ extension Sparkle.Appcast.Item {
 
 extension W3C.XML.Element {
     fileprivate mutating func sparkle(_ item: Sparkle.Appcast.Item) {
-        let added = { (name: Swift.String, text: Swift.String) in
+        let added = { (name: W3C.XML.Name, text: Swift.String) in
             W3C.XML.Content.element(.init(name: name, content: [.text(text)]))
         }
         content += [

@@ -5,6 +5,7 @@
     public import Release_App
     import IETF_RFC_3986
     public import Sparkle
+    import W3C_XML
 
     extension Sparkle {
         public struct Release: Sendable {
@@ -29,7 +30,7 @@
                         Release_App::Release.App.Published(version: $0.version, build: $0.build)
                     }
                 },
-                offer: { input in self.offer(input.item, in: input.feed) },
+                offer: { input throws(Release_App::Release.App.Failure) in try self.offer(input.item, in: input.feed) },
                 signature: { input throws(Release_App::Release.App.Failure) in try self.signature(of: input.update) },
                 sign: { input throws(Release_App::Release.App.Failure) in try self.sign(input.feed) },
                 upgrade: { input in Self.upgrade(installed: input.installed, offered: input.offered) }
@@ -47,7 +48,10 @@
             return nil
         }
 
-        func offer(_ item: Release_App::Release.App.Feed.Item, in feed: Swift.String?) -> Swift.String {
+        func offer(
+            _ item: Release_App::Release.App.Feed.Item,
+            in feed: Swift.String?
+        ) throws(Release_App::Release.App.Failure) -> Swift.String {
             guard let signature = Sparkle.Signature(parsing: item.signature) else {
                 return feed ?? ""
             }
@@ -62,7 +66,11 @@
                 signature: signature
             )
             let appcast = feed.flatMap { Self.appcast($0) }
-            return (appcast ?? Sparkle.Appcast(title: item.name, link: item.url)).offering(offered).text
+            do throws(W3C.XML.Encode.Error) {
+                return try (appcast ?? Sparkle.Appcast(title: item.name, link: item.url)).offering(offered).text
+            } catch {
+                throw .init("the appcast could not be written: \(error)")
+            }
         }
 
         func signature(of update: Path::Path) throws(Release_App::Release.App.Failure) -> Swift.String {
